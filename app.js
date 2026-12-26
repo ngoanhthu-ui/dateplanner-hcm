@@ -3378,32 +3378,4 @@ window.addEventListener('DOMContentLoaded', async () => {
     window.initTrendingAutoScroll();
     window.populateInviteCombos();
     window.setInviteCardMode?.(window.currentInviteCardMode || 'story');
-    
-    if(document.getElementById('fomo-toast')) {
-        window.triggerFOMO = function() {
-            const toast = document.getElementById('fomo-toast');
-            const randomName = ["Linh", "Hoàng", "Tuấn", "Mai", "Bảo"][Math.floor(Math.random() * 5)];
-            const activeCombos = getVisibleCombos();
-            if (activeCombos.length === 0) return;
-            const randomCombo = activeCombos[Math.floor(Math.random() * activeCombos.length)];
-            toast.innerHTML = `
-                <div class="glass-panel border-l-4 border-l-rose-500 p-4 rounded-2xl flex items-center gap-4 w-72 md:w-80">
-                    <div class="w-12 h-12 rounded-full btn-gradient flex items-center justify-center shrink-0 shadow-inner">
-                        <i class="fa-solid fa-ticket text-white text-lg"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs text-gray-400 mb-1 truncate"><span class="font-bold text-white">${randomName}</span> vừa nhận voucher ưu đãi demo</p>
-                        <p class="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-orange-300 truncate">Giảm ${randomCombo.discount}</p>
-                    </div>
-                </div>
-            `;
-            toast.classList.remove('-translate-x-[150%]');
-            toast.classList.add('translate-x-0');
-            setTimeout(() => {
-                toast.classList.remove('translate-x-0');
-                toast.classList.add('-translate-x-[150%]');
-            }, 4000);
-        };
-        setInterval(window.triggerFOMO, Math.floor(Math.random() * 7000) + 8000);
-    }
 });

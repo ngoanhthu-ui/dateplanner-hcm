@@ -369,7 +369,7 @@ function parseComboItinerary(value = '') {
             const parsed = JSON.parse(text);
             return Array.isArray(parsed) ? parsed : [];
         } catch (error) {
-            throw new Error('Itinerary JSON chua hop le.');
+            throw new Error('Itinerary JSON chưa hợp lệ.');
         }
     }
 
@@ -389,13 +389,13 @@ function stringifyComboItinerary(combo = {}) {
 }
 
 function validateComboData(comboData = {}) {
-    if (!comboData.title) return 'Vui long nhap ten combo.';
-    if (!comboData.partner) return 'Vui long nhap doi tac.';
-    if (!Object.prototype.hasOwnProperty.call(PARTNER_PACKAGES, comboData.partnerPackage)) return 'Goi doi tac chi nhan Basic, Growth hoac Premium.';
-    if (!Number.isInteger(comboData.price) || comboData.price <= 0) return 'Gia tham khao phai la so nguyen VND lon hon 0.';
-    if (!/^\d+(\.\d+)?%$|^\d+K$/i.test(comboData.discount)) return 'Uu dai phai dung dang 15%, 20%, 30K hoac 50K.';
-    if (!['low', 'mid', 'high'].includes(comboData.category)) return 'Nhom gia khong hop le.';
-    if (!['couple', 'group', 'both'].includes(comboData.target)) return 'Target khong hop le.';
+    if (!comboData.title) return 'Vui lòng nhập tên combo.';
+    if (!comboData.partner) return 'Vui lòng nhập đối tác.';
+    if (!Object.prototype.hasOwnProperty.call(PARTNER_PACKAGES, comboData.partnerPackage)) return 'Gói đối tác chỉ nhận Basic, Growth hoặc Premium.';
+    if (!Number.isInteger(comboData.price) || comboData.price <= 0) return 'Giá tham khảo phải là số nguyên VND lớn hơn 0.';
+    if (!/^\d+(\.\d+)?%$|^\d+K$/i.test(comboData.discount)) return 'Ưu đãi phải đúng dạng 15%, 20%, 30K hoặc 50K.';
+    if (!['low', 'mid', 'high'].includes(comboData.category)) return 'Nhóm giá không hợp lệ.';
+    if (!['couple', 'group', 'both'].includes(comboData.target)) return 'Target không hợp lệ.';
     return '';
 }
 
@@ -447,7 +447,7 @@ async function ensureComboDocument(comboId) {
     if (existingId) return existingId;
 
     const fallbackCombo = getAllCombos().find(combo => Number(combo.id) === Number(comboId));
-    if (!fallbackCombo) throw new Error('Khong tim thay combo.');
+    if (!fallbackCombo) throw new Error('Không tìm thấy combo.');
 
     const documentId = `combo-${comboId}`;
     const payload = normalizeComboRecord(fallbackCombo);
@@ -471,10 +471,10 @@ window.seedDefaultCombosToFirestore = async function() {
         }
 
         await window.loadCombos();
-        alert(createdCount > 0 ? `Da dong bo ${createdCount} combo mau len Firestore.` : 'Combo mau da ton tai tren Firestore, khong tao trung.');
+        alert(createdCount > 0 ? `Đã đồng bộ ${createdCount} combo mẫu lên Firestore.` : 'Combo mẫu đã tồn tại trên Firestore, không tạo trùng.');
     } catch (error) {
         console.error('Loi seed combo:', error);
-        alert('Khong the dong bo combo mau len Firestore.');
+        alert('Không thể đồng bộ combo mẫu lên Firestore.');
     }
 };
 
@@ -494,7 +494,7 @@ window.updateCombo = async function(comboId, comboData) {
 };
 
 window.softDeleteCombo = async function(comboId) {
-    if (!confirm('Xoa mem combo nay? Combo se bi an khoi client nhung khong bi xoa khoi Firestore.')) return;
+    if (!confirm('Xóa mềm combo này? Combo sẽ bị ẩn khỏi client nhưng không bị xóa khỏi Firestore.')) return;
     const documentId = await ensureComboDocument(comboId);
     await updateDoc(doc(db, 'combos', documentId), {
         isDeleted: true,
@@ -889,7 +889,7 @@ window.renderTrendingCombos = function() {
                             <i class="fa-solid fa-fire text-orange-300"></i>Trending
                         </span>
                         <span class="inline-flex items-center gap-1.5 bg-black/45 border border-white/15 backdrop-blur-md text-amber-100 px-3 py-1.5 rounded-full text-xs font-black">
-                            <i class="fa-solid fa-users"></i>${interestCount} luot
+                            <i class="fa-solid fa-users"></i>${interestCount} lượt
                         </span>
                     </div>
                     <div class="absolute left-5 bottom-5 right-5 z-10">
@@ -901,11 +901,11 @@ window.renderTrendingCombos = function() {
                 <div class="p-5 bg-[#111118]/96 border-t border-white/10">
                     <div class="flex items-center justify-between gap-4">
                         <div>
-                            <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-500 font-black mb-1">Gia du kien</p>
+                            <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-500 font-black mb-1">Giá dự kiến</p>
                             <span class="text-2xl font-black text-white">${formatComboPrice(combo)}</span>
                         </div>
                         <button onclick="window.openComboDetail(${combo.id})" class="interactive-btn ${isTop ? 'primary-action' : 'secondary-action'} px-5 py-3 rounded-xl text-sm font-black shrink-0">
-                            Xem chi tiet
+                            Xem chi tiết
                         </button>
                     </div>
                 </div>
@@ -1771,8 +1771,8 @@ function renderMoodQuizResult(combo, meta) {
 
     const moodTheme = getMoodTheme(meta?.mood);
     const labels = getMoodMetaText(meta);
-    const categoryLabel = MOOD_BUDGET_LABELS[combo.category] || combo.category || 'khong ro';
-    const districtLabel = MOOD_DISTRICT_LABELS[combo.district] || combo.district || 'Khong ro';
+    const categoryLabel = MOOD_BUDGET_LABELS[combo.category] || combo.category || 'không rõ';
+    const districtLabel = MOOD_DISTRICT_LABELS[combo.district] || combo.district || 'Không rõ';
 
     container.classList.remove('hidden');
     container.innerHTML = `
@@ -1792,7 +1792,7 @@ function renderMoodQuizResult(combo, meta) {
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-sm text-zinc-200">
                         <span class="mood-result-pill px-4 py-3 rounded-2xl"><i class="fa-solid fa-location-dot mr-2 ${moodTheme.icon}"></i>${escapeHTML(combo.address || districtLabel)}</span>
                         <span class="mood-result-pill px-4 py-3 rounded-2xl font-black text-white"><i class="fa-solid fa-tag mr-2 ${moodTheme.icon}"></i>${formatComboPrice(combo)}</span>
-                        <span class="mood-result-pill px-4 py-3 rounded-2xl"><i class="fa-solid fa-store mr-2 ${moodTheme.icon}"></i>${escapeHTML(combo.partner || 'Doi tac demo')}</span>
+                        <span class="mood-result-pill px-4 py-3 rounded-2xl"><i class="fa-solid fa-store mr-2 ${moodTheme.icon}"></i>${escapeHTML(combo.partner || 'Đối tác demo')}</span>
                         <span class="mood-result-pill px-4 py-3 rounded-2xl"><i class="fa-solid fa-ticket mr-2 ${moodTheme.icon}"></i>${escapeHTML(combo.discount || 'Voucher demo')}</span>
                     </div>
                     <p class="text-zinc-400 text-sm mb-7 font-semibold">
@@ -2678,31 +2678,31 @@ function ensureComboCmsSection() {
             <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5 mb-6">
                 <div>
                     <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mb-2">Mini Admin CMS</p>
-                    <h3 class="text-2xl font-black text-white">Quan ly Combo</h3>
-                    <p class="text-sm text-gray-400 mt-2 max-w-2xl">Quan tri combo noi bo MVP. Ban thuong mai can Firebase Auth, Security Rules va phan quyen admin/partner.</p>
+                    <h3 class="text-2xl font-black text-white">Quản lý Combo</h3>
+                    <p class="text-sm text-gray-400 mt-2 max-w-2xl">Quản trị combo nội bộ MVP. Bản thương mại cần Firebase Auth, Security Rules và phân quyền admin/partner.</p>
                 </div>
                 <div class="flex flex-wrap gap-3">
-                    <button onclick="window.resetComboForm()" class="bg-rose-500 hover:bg-rose-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-plus mr-2"></i>Them combo moi</button>
-                    <button onclick="window.seedDefaultCombosToFirestore()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-cloud-arrow-up mr-2"></i>Dong bo combo mau</button>
-                    <button onclick="window.exportCombosToCSV()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-file-csv mr-2"></i>Xuat CSV combo</button>
+                    <button onclick="window.resetComboForm()" class="bg-rose-500 hover:bg-rose-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-plus mr-2"></i>Thêm combo mới</button>
+                    <button onclick="window.seedDefaultCombosToFirestore()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-cloud-arrow-up mr-2"></i>Đồng bộ combo mẫu</button>
+                    <button onclick="window.exportCombosToCSV()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-file-csv mr-2"></i>Xuất CSV combo</button>
                 </div>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <div class="bg-black/30 border border-white/5 rounded-2xl p-4"><p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Dang hoat dong</p><h4 id="stat-combo-active" class="text-2xl font-black text-white">0</h4></div>
-                <div class="bg-black/30 border border-white/5 rounded-2xl p-4"><p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Da an</p><h4 id="stat-combo-hidden" class="text-2xl font-black text-orange-300">0</h4></div>
-                <div class="bg-black/30 border border-white/5 rounded-2xl p-4"><p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Xoa mem</p><h4 id="stat-combo-deleted" class="text-2xl font-black text-red-300">0</h4></div>
-                <div class="bg-black/30 border border-white/5 rounded-2xl p-4"><p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Doi tac active</p><h4 id="stat-active-partners" class="text-2xl font-black text-green-300">0</h4></div>
+                <div class="bg-black/30 border border-white/5 rounded-2xl p-4"><p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Đang hoạt động</p><h4 id="stat-combo-active" class="text-2xl font-black text-white">0</h4></div>
+                <div class="bg-black/30 border border-white/5 rounded-2xl p-4"><p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Đã ẩn</p><h4 id="stat-combo-hidden" class="text-2xl font-black text-orange-300">0</h4></div>
+                <div class="bg-black/30 border border-white/5 rounded-2xl p-4"><p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Xóa mềm</p><h4 id="stat-combo-deleted" class="text-2xl font-black text-red-300">0</h4></div>
+                <div class="bg-black/30 border border-white/5 rounded-2xl p-4"><p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Đối tác active</p><h4 id="stat-active-partners" class="text-2xl font-black text-green-300">0</h4></div>
             </div>
             <form id="combo-cms-form" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-6 bg-black/25 border border-white/5 rounded-2xl p-4" onsubmit="window.saveComboFromCms(event)">
                 <input type="hidden" id="cms-combo-id">
-                <input id="cms-title" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Ten combo">
-                <input id="cms-partner" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Doi tac">
+                <input id="cms-title" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Tên combo">
+                <input id="cms-partner" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Đối tác">
                 <select id="cms-partner-package" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500">
                     <option value="Basic">Basic</option><option value="Growth">Growth</option><option value="Premium">Premium</option>
                 </select>
-                <input id="cms-price" type="number" min="0" step="1000" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Gia tham khao">
-                <input id="cms-discount" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Uu dai: 15%, 30K">
-                <input id="cms-district" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Quan/khu vuc">
+                <input id="cms-price" type="number" min="0" step="1000" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Giá tham khảo">
+                <input id="cms-discount" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Ưu đãi: 15%, 30K">
+                <input id="cms-district" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Quận/khu vực">
                 <select id="cms-category" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500">
                     <option value="low">low</option><option value="mid">mid</option><option value="high">high</option>
                 </select>
@@ -2711,14 +2711,14 @@ function ensureComboCmsSection() {
                 </select>
                 <input id="cms-bookings" type="number" min="0" step="1" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Bookings">
                 <input id="cms-icon" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500" placeholder="Icon FontAwesome">
-                <input id="cms-img" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500 md:col-span-2" placeholder="Anh URL">
-                <input id="cms-address" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500 md:col-span-2" placeholder="Dia chi">
-                <textarea id="cms-desc" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500 md:col-span-2" rows="3" placeholder="Mo ta ngan"></textarea>
-                <textarea id="cms-itinerary" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500 md:col-span-2" rows="3" placeholder="Itinerary: 19:00 | Hoat dong | Dia diem"></textarea>
+                <input id="cms-img" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500 md:col-span-2" placeholder="Link ảnh">
+                <input id="cms-address" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500 md:col-span-2" placeholder="Địa chỉ">
+                <textarea id="cms-desc" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500 md:col-span-2" rows="3" placeholder="Mô tả ngắn"></textarea>
+                <textarea id="cms-itinerary" class="bg-[#050505] border border-gray-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-rose-500 md:col-span-2" rows="3" placeholder="Itinerary: 19:00 | Hoạt động | Địa điểm"></textarea>
                 <div class="md:col-span-2 xl:col-span-4 flex flex-wrap items-center gap-3">
-                    <button type="submit" class="bg-rose-500 hover:bg-rose-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-floppy-disk mr-2"></i>Luu combo</button>
-                    <button type="button" onclick="window.resetComboForm()" class="bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 px-5 py-2.5 rounded-xl text-sm font-bold transition">Lam moi form</button>
-                    <p id="combo-cms-message" class="text-sm text-green-300 font-bold hidden">Da luu combo</p>
+                    <button type="submit" class="bg-rose-500 hover:bg-rose-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-floppy-disk mr-2"></i>Lưu combo</button>
+                    <button type="button" onclick="window.resetComboForm()" class="bg-white/5 hover:bg-white/10 text-gray-200 border border-white/10 px-5 py-2.5 rounded-xl text-sm font-bold transition">Làm mới form</button>
+                    <p id="combo-cms-message" class="text-sm text-green-300 font-bold hidden">Đã lưu combo</p>
                 </div>
             </form>
             <div class="overflow-auto custom-scrollbar border border-white/5 rounded-2xl">
@@ -2726,10 +2726,10 @@ function ensureComboCmsSection() {
                     <thead class="bg-[#111115] sticky top-0 text-gray-400 border-b border-gray-800 z-10">
                         <tr>
                             <th class="px-4 py-4 text-[10px] uppercase tracking-widest">ID / Combo</th>
-                            <th class="px-4 py-4 text-[10px] uppercase tracking-widest">Doi tac / Goi</th>
-                            <th class="px-4 py-4 text-[10px] uppercase tracking-widest">Gia / Uu dai</th>
+                            <th class="px-4 py-4 text-[10px] uppercase tracking-widest">Đối tác / Gói</th>
+                            <th class="px-4 py-4 text-[10px] uppercase tracking-widest">Giá / Ưu đãi</th>
                             <th class="px-4 py-4 text-[10px] uppercase tracking-widest">Status</th>
-                            <th class="px-4 py-4 text-[10px] uppercase tracking-widest text-rose-400">Thao tac</th>
+                            <th class="px-4 py-4 text-[10px] uppercase tracking-widest text-rose-400">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="combo-cms-table-body" class="divide-y divide-gray-800/50"></tbody>
@@ -2769,7 +2769,7 @@ window.renderComboCms = function() {
             <tr class="hover:bg-white/5 transition">
                 <td class="px-4 py-4">
                     <div class="text-gray-500 text-xs font-mono">#${escapeHTML(combo.id)}</div>
-                    <div class="text-white font-black">${escapeHTML(combo.title || 'Combo chua dat ten')}</div>
+                    <div class="text-white font-black">${escapeHTML(combo.title || 'Combo chưa đặt tên')}</div>
                     <div class="text-gray-500 text-xs truncate max-w-[260px]">${escapeHTML(combo.address || '-')}</div>
                 </td>
                 <td class="px-4 py-4">
@@ -2786,9 +2786,9 @@ window.renderComboCms = function() {
                 </td>
                 <td class="px-4 py-4">
                     <div class="flex flex-wrap gap-2">
-                        <button onclick='window.editComboInCms(${comboIdForJs})' class="text-xs bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded font-bold">Sua</button>
-                        <button onclick='window.toggleComboActive(${comboIdForJs})' ${isDeleted ? 'disabled' : ''} class="text-xs bg-white/5 hover:bg-white/10 disabled:opacity-40 text-gray-100 border border-white/10 px-3 py-1.5 rounded font-bold">${isActive ? 'An' : 'Hien'}</button>
-                        <button onclick='window.softDeleteCombo(${comboIdForJs})' ${isDeleted ? 'disabled' : ''} class="text-xs bg-red-500/20 hover:bg-red-500/30 disabled:opacity-40 text-red-200 border border-red-500/30 px-3 py-1.5 rounded font-bold">Xoa mem</button>
+                        <button onclick='window.editComboInCms(${comboIdForJs})' class="text-xs bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded font-bold">Sửa</button>
+                        <button onclick='window.toggleComboActive(${comboIdForJs})' ${isDeleted ? 'disabled' : ''} class="text-xs bg-white/5 hover:bg-white/10 disabled:opacity-40 text-gray-100 border border-white/10 px-3 py-1.5 rounded font-bold">${isActive ? 'Ẩn' : 'Hiện'}</button>
+                        <button onclick='window.softDeleteCombo(${comboIdForJs})' ${isDeleted ? 'disabled' : ''} class="text-xs bg-red-500/20 hover:bg-red-500/30 disabled:opacity-40 text-red-200 border border-red-500/30 px-3 py-1.5 rounded font-bold">Xóa mềm</button>
                     </div>
                 </td>
             </tr>
@@ -2853,7 +2853,7 @@ window.saveComboFromCms = async function(event) {
 
         const message = document.getElementById('combo-cms-message');
         if (message) {
-            message.textContent = 'Da luu combo';
+            message.textContent = 'Đã lưu combo';
             message.classList.remove('hidden');
         }
         alert("Đã lưu combo");
@@ -2861,7 +2861,7 @@ window.saveComboFromCms = async function(event) {
         window.renderComboCms();
     } catch (error) {
         console.error('Loi luu combo:', error);
-        alert(error?.message || 'Khong the luu combo.');
+        alert(error?.message || 'Không thể lưu combo.');
     }
 };
 
@@ -3008,11 +3008,11 @@ window.renderAdminData = function() {
             if (isSettled) {
                 actionBtn = `
                     <div class="space-y-2 min-w-[220px]">
-                        <input id="${safeDomId}-invoice" type="text" maxlength="40" value="${escapeHTML(lead.invoiceCode || '')}" placeholder="Ma hoa don" class="w-full bg-black/40 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
-                        <input id="${safeDomId}-bill" type="number" min="0" step="1000" value="${financials.billAmount || ''}" placeholder="Tong bill" class="w-full bg-black/40 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
-                        <input id="${safeDomId}-voucher" type="number" min="0" step="1000" value="${financials.voucherValue}" placeholder="Gia tri voucher" class="w-full bg-black/40 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
+                        <input id="${safeDomId}-invoice" type="text" maxlength="40" value="${escapeHTML(lead.invoiceCode || '')}" placeholder="Mã hóa đơn" class="w-full bg-black/40 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
+                        <input id="${safeDomId}-bill" type="number" min="0" step="1000" value="${financials.billAmount || ''}" placeholder="Tổng bill" class="w-full bg-black/40 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
+                        <input id="${safeDomId}-voucher" type="number" min="0" step="1000" value="${financials.voucherValue}" placeholder="Giá trị voucher" class="w-full bg-black/40 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
                         <select id="${safeDomId}-package" class="w-full bg-black/40 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">${packageOptions}</select>
-                        <button onclick='window.reconcileVoucherFromRow(${docIdForJs}, "${safeDomId}")' class="w-full text-xs bg-orange-500 hover:bg-orange-600 text-white px-3 py-1.5 rounded transition font-bold">Sua bill settled</button>
+                        <button onclick='window.reconcileVoucherFromRow(${docIdForJs}, "${safeDomId}")' class="w-full text-xs bg-orange-500 hover:bg-orange-600 text-white px-3 py-1.5 rounded transition font-bold">Sửa bill settled</button>
                     </div>
                 `;
             }
@@ -3091,7 +3091,7 @@ window.cancelVoucher = async function(docId) {
         return;
     }
 
-    if(confirm("Huy/gan khong hop le voucher nay?\nVoucher cancelled se khong duoc tinh doanh thu.")) {
+    if(confirm("Hủy/gắn không hợp lệ voucher này?\nVoucher cancelled sẽ không được tính doanh thu.")) {
         try {
             const leadRef = doc(db, "leads", docId);
             await updateDoc(leadRef, {
@@ -3101,7 +3101,7 @@ window.cancelVoucher = async function(docId) {
             });
         } catch(e) {
             console.error("Loi cap nhat cancelled: ", e);
-            alert("Loi ket noi Dam may!");
+            alert("Lỗi kết nối Đám mây!");
         }
     }
 };
@@ -3109,11 +3109,11 @@ window.cancelVoucher = async function(docId) {
 window.markVoucherExpired = async function(docId) {
     const lead = window.cloudLeads.find(item => item.firebaseId === docId);
     if (lead && ['settled', 'cancelled', 'disputed'].includes(getEffectiveLeadStatus(lead))) {
-        alert("Voucher settled/cancelled/disputed khong chuyen sang expired.");
+        alert("Voucher settled/cancelled/disputed không chuyển sang expired.");
         return;
     }
 
-    if (!confirm("Danh dau voucher nay la expired? Voucher expired khong duoc tinh doanh thu CPS.")) return;
+    if (!confirm("Đánh dấu voucher này là expired? Voucher expired không được tính doanh thu CPS.")) return;
 
     try {
         const leadRef = doc(db, "leads", docId);
@@ -3124,7 +3124,7 @@ window.markVoucherExpired = async function(docId) {
         });
     } catch(e) {
         console.error("Loi cap nhat expired: ", e);
-        alert("Loi ket noi Dam may!");
+        alert("Lỗi kết nối Đám mây!");
     }
 };
 
@@ -3240,7 +3240,7 @@ window.disputeVoucher = async function(docId) {
 };
 
 window.clearDemoDataInternalOnly = async function() {
-    alert("MVP khong cho xoa cung toan bo du lieu Firebase tu client. Hay dung cancelled/expired/disputed hoac xoa mem combo.");
+    alert("MVP không cho xóa cứng toàn bộ dữ liệu Firebase từ client. Hãy dùng cancelled/expired/disputed hoặc xóa mềm combo.");
     return;
     if (!confirm("Chức năng nội bộ: xóa toàn bộ dữ liệu demo trên Cloud. Tiếp tục?")) return;
 
@@ -3280,7 +3280,7 @@ window.exportToCSV = function() {
             row.phone,
             row.email,
             row.combo,
-            row.partner || 'Doi tac khac',
+            row.partner || 'Đối tác khác',
             getLeadPartnerPackage(row),
             getLeadVoucherCode(row),
             statusText,
@@ -3316,7 +3316,7 @@ window.exportToCSV = function() {
 window.exportCombosToCSV = function() {
     const allCombos = getAllCombos();
     if (allCombos.length === 0) {
-        alert('Chua co combo de xuat CSV.');
+        alert('Chưa có combo để xuất CSV.');
         return;
     }
 
